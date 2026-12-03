@@ -1,22 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 -32 512 512">
-  <style>
-    .glyph { fill: #f3f4f8; }
-    .bowl { stroke: #f3f4f8; }
-    /* Em abas claras a haste branca sumiria: troca para o azul-escuro do cabeçalho. */
-    @media (prefers-color-scheme: light) {
-      .glyph { fill: #0e1c27; }
-      .bowl { stroke: #0e1c27; }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="orb" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#1f7489"/>
-      <stop offset="0.55" stop-color="#124556"/>
-      <stop offset="1" stop-color="#0a2633"/>
-    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19CFF5"/>
+      <stop offset="1" stop-color="#0788A6"/>
+    </linearGradient>
   </defs>
-  <circle cx="255" cy="125" r="117" fill="url(#orb)"/>
-  <path d="M255 66 Q262 118 313 125 Q262 132 255 184 Q248 132 197 125 Q248 118 255 66 Z" fill="#8de6f8"/>
-  <path class="bowl" d="M270 223 H335 A46 46 0 0 1 335 315 H270 M270 315 H345 A51 51 0 0 1 345 417 H270" fill="none" stroke-width="46" stroke-linejoin="round"/>
-  <path class="glyph" d="M199 200 H284 Q290 200 290 206 V394 H312 Q318 394 318 400 V434 Q318 440 312 440 H246 Q232 440 232 426 V246 H199 Q193 246 193 240 V206 Q193 200 199 200 Z"/>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <path d="M19 13 H36 L46 23 V49 Q46 51 44 51 H19 Q17 51 17 49 V15 Q17 13 19 13 Z" fill="#ffffff"/>
+  <path d="M36 13 V21 Q36 23 38 23 H46 Z" fill="#9fe7f7"/>
+  <rect x="22" y="29" width="19" height="3.5" rx="1.75" fill="#0788A6"/>
+  <rect x="22" y="36" width="19" height="3.5" rx="1.75" fill="#0788A6"/>
+  <rect x="22" y="43" width="12" height="3.5" rx="1.75" fill="#0788A6"/>
 </svg>
