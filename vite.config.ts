@@ -4,6 +4,8 @@ import path from 'path';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages serve o site em /Brief-Lele/
+  base: '/Brief-Lele/',
   plugins: [react()],
   resolve: {
     alias: {

@@ -18,7 +18,7 @@ import { assuntoMetricas } from '../helpers/metricasPdf';
  * Fonte Exo (public/fonts/exo).
  */
 
-const fontUrl = (file: string) => new URL(`/fonts/exo/${file}`, window.location.origin).href;
+const fontUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}fonts/exo/${file}`, window.location.origin).href;
 
 Font.register({
   family: 'Exo',
