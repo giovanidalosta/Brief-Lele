@@ -1,0 +1,157 @@
+/* Exo: fonte usada no parecer (public/fonts/exo, licença OFL) */
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/exo/Exo-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/exo/Exo-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/exo/Exo-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Exo';
+  src: url('/fonts/exo/Exo-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================================
+   ESTILOS DE IMPRESSÃO EXECUTIVA (PDF & PRINT)
+   Garante que o PDF exportado contenha EXCLUSIVAMENTE o
+   Parecer Oficial do Candidato, formatado com perfeição A4,
+   sem chrome, inputs editáveis, transcrições brutas ou chaves.
+   ========================================================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm 12mm 14mm;
+  }
+
+  /* Ocultar elementos de interface de tela */
+  header,
+  footer,
+  .no-print,
+  .screen-only,
+  button,
+  input,
+  textarea,
+  .MuiTabs-root,
+  .MuiIconButton-root,
+  .MuiSnackbar-root,
+  .MuiChip-deleteIcon,
+  .recruiter-input-column {
+    display: none !important;
+  }
+
+  /* Reset de layout e cor para folha de papel */
+  html,
+  body,
+  #root {
+    background-color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    color: #101720 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* O wrapper do App e o Container têm fundo escuro, margens e padding da tela:
+     sem isso o PDF sai com faixas escuras nas laterais e uma página final quase vazia. */
+  #root > div {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #101720 !important;
+    display: block !important;
+    min-height: auto !important;
+  }
+
+  .MuiContainer-root {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .recruiter-main-grid {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .recruiter-result-column {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  /* Exibir e formatar perfeitamente o relatório executivo */
+  .printable-report {
+    display: block !important;
+    background-color: #FFFFFF !important;
+    color: #101720 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .print-page-break-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Seção longa: pode quebrar entre páginas, mas os blocos internos e o título ficam inteiros */
+  .print-section-splittable > div:first-child {
+    break-after: avoid !important;
+  }
+
+  .print-section-splittable > div:last-child > div {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Resetar estilização de cards para impressão */
+  .MuiPaper-root {
+    box-shadow: none !important;
+  }
+}
