@@ -25,7 +25,6 @@ import type { LLMConfig } from '@/types/interviewNote';
 import { LlmConfigPanel } from './LlmConfigPanel';
 import { PROVIDERS_INFO } from '../helpers/providersInfo';
 import { ACCEPT_ATTR, readTranscriptFile, suggestNameFromTeamsFileName } from '../helpers/batchFileImport';
-import { DownloadsInbox } from './DownloadsInbox';
 
 interface NoteInputSectionProps {
   transcript: string;
@@ -112,13 +111,6 @@ export const NoteInputSection: React.FC<NoteInputSectionProps> = ({
         setLlmConfig={setLlmConfig}
         onLoadSample={onLoadSample}
         activeSampleId={activeSampleId}
-      />
-
-      <DownloadsInbox
-        onImport={({ name, transcript }) => {
-          setTranscript(transcript);
-          setCandidateName(name);
-        }}
       />
 
       {/* Bloco de Entrada da Entrevista */}

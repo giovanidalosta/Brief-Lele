@@ -7,15 +7,6 @@ import {
   updateInterviewInHistory,
 } from '../helpers/historyStorage';
 import { runWithConcurrency, withRetry } from '../helpers/batchQueue';
-import {
-  buildBatchFolderName,
-  buildPdfFileName,
-  ensureFolderAccess,
-  isFolderSaveSupported,
-  pickFolder,
-  renderNoteToPdfBlob,
-  savePdfToFolder,
-} from '../helpers/pdfFolderStorage';
 import type { ImportedTranscript } from '../helpers/batchFileImport';
 import {
   BATCH_CONCURRENCY,
@@ -31,35 +22,8 @@ const AUTH_MESSAGE =
 const NO_KEY_MESSAGE = 'Informe a chave de API do provedor para gerar os pareceres.';
 const RETRY_DELAYS_MS = [3000, 8000];
 
-const NO_FOLDER_NOTICE = 'Nenhuma pasta definida: os PDFs deste lote não foram salvos.';
-const NO_PERMISSION_NOTICE = 'O navegador perdeu a permissão da pasta: alguns PDFs não foram salvos.';
-
 function errorText(err: unknown): string {
   return err instanceof Error ? err.message : 'erro desconhecido';
-}
-
-type PdfOutcome = { folder: string } | { notice: string };
-
-/** Gera o PDF do parecer e grava na subpasta do lote. Nunca lança: o parecer já está pronto. */
-async function savePdfInBatchFolder(
-  data: InterviewNoteData,
-  roleHint: string,
-  subfolder: string
-): Promise<PdfOutcome> {
-  try {
-    const blob = await renderNoteToPdfBlob(data, roleHint);
-    const result = await savePdfToFolder(
-      blob,
-      buildPdfFileName(data.personalData.name, roleHint),
-      false,
-      subfolder
-    );
-    if (result.status === 'saved') return { folder: result.folder };
-    return { notice: result.status === 'no-folder' ? NO_FOLDER_NOTICE : NO_PERMISSION_NOTICE };
-  } catch (err) {
-    console.error('Falha ao salvar PDF do lote:', err);
-    return { notice: 'Não foi possível salvar um dos PDFs na pasta.' };
-  }
 }
 
 export interface BatchProgress {
@@ -73,8 +37,6 @@ export function useBatchGeneration(onHistoryChanged: () => void) {
   const [candidates, setCandidates] = useState<BatchCandidate[]>([]);
   const [running, setRunning] = useState(false);
   const [fatalError, setFatalError] = useState<string | null>(null);
-  /** Aviso quando algum PDF não pôde ser gravado na pasta (sem pasta, permissão expirada ou erro). */
-  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runningRef = useRef(false);
   // Cartões removidos enquanto o lote roda: a fila já os tem na lista, então o worker precisa pulá-los
@@ -146,23 +108,6 @@ export function useBatchGeneration(onHistoryChanged: () => void) {
       abortRef.current = controller;
       const targetIds = new Set(targets.map((t) => t.id));
 
-      // Permissão da pasta logo no clique: depois de minutos de geração o navegador não a pediria mais.
-      // Sem pasta ou sem permissão o lote roda igual; o aviso oferece salvar os PDFs depois.
-      const folderSupported = isFolderSaveSupported();
-      const subfolder = buildBatchFolderName(shared.roleHint);
-      let folderReady = false;
-      if (folderSupported) {
-        setPdfNotice(null);
-        try {
-          const access = await ensureFolderAccess(true);
-          folderReady = access === 'ok';
-          if (access === 'no-folder') setPdfNotice(NO_FOLDER_NOTICE);
-          else if (access === 'no-permission') setPdfNotice(NO_PERMISSION_NOTICE);
-        } catch {
-          setPdfNotice(NO_PERMISSION_NOTICE);
-        }
-      }
-
       // Cartões com erro voltam à fila limpos
       setCandidates((prev) =>
         prev.map((c) => (targetIds.has(c.id) ? { ...c, status: 'pendente', error: undefined } : c))
@@ -211,12 +156,6 @@ export function useBatchGeneration(onHistoryChanged: () => void) {
                   : `O parecer de ${candidate.name} foi gerado, mas não coube no histórico do navegador. Copie ou exporte antes de fechar a página.`,
               });
               onHistoryChanged();
-
-              if (folderReady) {
-                const outcome = await savePdfInBatchFolder(data, shared.roleHint, subfolder);
-                if ('folder' in outcome) patch(candidate.id, { pdfFolder: outcome.folder });
-                else setPdfNotice(outcome.notice);
-              }
             } catch (err) {
               if (isAuthError(err)) {
                 setFatalError(AUTH_MESSAGE);
@@ -273,35 +212,6 @@ export function useBatchGeneration(onHistoryChanged: () => void) {
     abortRef.current?.abort();
   }, []);
 
-  /** Define a pasta se preciso, pede a permissão (no clique) e grava os PDFs dos pareceres prontos que ficaram sem. */
-  const savePendingPdfs = useCallback(
-    async (roleHint: string) => {
-      try {
-        let access = await ensureFolderAccess(true);
-        if (access === 'no-folder') {
-          if (!(await pickFolder())) return;
-          access = await ensureFolderAccess(true);
-        }
-        if (access !== 'ok') {
-          setPdfNotice(NO_PERMISSION_NOTICE);
-          return;
-        }
-        setPdfNotice(null);
-        const subfolder = buildBatchFolderName(roleHint);
-        const missing = candidates.filter((c) => c.status === 'pronto' && c.noteData && !c.pdfFolder);
-        for (const c of missing) {
-          const outcome = await savePdfInBatchFolder(c.noteData as InterviewNoteData, roleHint, subfolder);
-          if ('folder' in outcome) patch(c.id, { pdfFolder: outcome.folder });
-          else setPdfNotice(outcome.notice);
-        }
-      } catch (err) {
-        console.error('Falha ao salvar PDFs pendentes:', err);
-        setPdfNotice('Não foi possível salvar os PDFs na pasta.');
-      }
-    },
-    [candidates, patch]
-  );
-
   /** Aplica uma edição do parecer aberto e mantém o histórico em sincronia. */
   const updateNote = useCallback(
     (id: string, updater: (prev: InterviewNoteData) => InterviewNoteData) => {
@@ -350,8 +260,6 @@ export function useBatchGeneration(onHistoryChanged: () => void) {
     candidates,
     phase,
     fatalError,
-    pdfNotice,
-    savePendingPdfs,
     progress,
     pendingCount: pending.length,
     incompleteCount,

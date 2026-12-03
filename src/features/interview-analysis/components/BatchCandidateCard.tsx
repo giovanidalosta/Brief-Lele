@@ -279,11 +279,6 @@ export const BatchCandidateCard: React.FC<BatchCandidateCardProps> = ({
             {(candidate.noteData?.finalVerdict || '').slice(0, 120)}
             {(candidate.noteData?.finalVerdict || '').length > 120 ? '…' : ''}
           </Typography>
-          {candidate.pdfFolder && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              PDF salvo em {candidate.pdfFolder}
-            </Typography>
-          )}
           {candidate.error && (
             <Alert severity="warning" sx={{ mt: 1, borderRadius: 2 }}>
               {candidate.error}

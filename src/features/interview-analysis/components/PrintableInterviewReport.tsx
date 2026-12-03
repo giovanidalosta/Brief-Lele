@@ -14,7 +14,7 @@ import {
 
 /**
  * Parecer impresso via window.print(), no modelo de parecer (tabelas com
- * rótulo + dica, filete ciano, fonte Exo). Espelhado em PdfInterviewReport: ao mudar um, mude o outro.
+ * rótulo + dica, filete ciano, fonte Exo).
  */
 
 interface PrintableInterviewReportProps {

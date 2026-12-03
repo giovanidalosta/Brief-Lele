@@ -24,9 +24,9 @@ export function suggestNameFromFileName(fileName: string): string {
 }
 
 /**
- * Nome do candidato a partir do arquivo baixado do Teams/OneDrive:
+ * Nome do candidato a partir do arquivo baixado do Teams:
  * "Luana de Brito - Entrevista - Vaga [Suporte]-20261104_092403-Transcrição da Reunião.vtt" -> "Luana de Brito".
- * Também aceita a versão curta do OneDrive: "Luana de Brito - Entrevista - Vaga [Suporte].vtt".
+ * Também aceita a versão curta: "Luana de Brito - Entrevista - Vaga [Suporte].vtt".
  * Sem o padrão do Teams, cai no comportamento genérico.
  */
 export function suggestNameFromTeamsFileName(fileName: string): string {

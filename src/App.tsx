@@ -60,7 +60,6 @@ export const App: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [noteData, setNoteData] = useState<InterviewNoteData | null>(null);
-  const [autoSavePending, setAutoSavePending] = useState(false);
   const [activeSampleId, setActiveSampleId] = useState<string>('');
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
 
@@ -255,7 +254,6 @@ export const App: React.FC = () => {
       });
 
       setNoteData(data);
-      setAutoSavePending(true);
       const savedItem = saveInterviewToHistory(data, roleHint);
       setActiveHistoryId(savedItem.id);
       setHistory(getInterviewHistory());
@@ -399,8 +397,6 @@ export const App: React.FC = () => {
                     setNoteData={handleUpdateNoteData}
                     roleHint={roleHint}
                     onReset={handleReset}
-                    autoSavePending={autoSavePending}
-                    onAutoSaveHandled={() => setAutoSavePending(false)}
                   />
                 </Box>
               )}

@@ -13,9 +13,6 @@ interface BatchActionBarProps {
   incompleteCount: number;
   canGenerate: boolean;
   fatalError: string | null;
-  /** Aviso de PDFs não gravados na pasta; null quando está tudo certo. */
-  pdfNotice: string | null;
-  onSavePendingPdfs: () => void;
   onGenerate: () => void;
   onCancel: () => void;
   onRetryFailed: () => void;
@@ -41,8 +38,6 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
   incompleteCount,
   canGenerate,
   fatalError,
-  pdfNotice,
-  onSavePendingPdfs,
   onGenerate,
   onCancel,
   onRetryFailed,
@@ -76,22 +71,6 @@ export const BatchActionBar: React.FC<BatchActionBarProps> = ({
       {fatalError && (
         <Alert severity="error" role="alert" sx={{ mb: 1.25, borderRadius: 2 }}>
           {fatalError}
-        </Alert>
-      )}
-
-      {pdfNotice && (
-        <Alert
-          severity="warning"
-          sx={{ mb: 1.25, borderRadius: 2 }}
-          action={
-            phase !== 'gerando' && ready > 0 ? (
-              <Button color="inherit" size="small" onClick={onSavePendingPdfs}>
-                Salvar PDFs na pasta
-              </Button>
-            ) : undefined
-          }
-        >
-          {pdfNotice}
         </Alert>
       )}
 

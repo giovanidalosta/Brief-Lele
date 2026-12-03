@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Typography,
@@ -47,7 +47,6 @@ import {
   Cpu,
   Linkedin,
   ExternalLink,
-  FolderOpen,
 } from 'lucide-react';
 import type { InterviewNoteData, CandidateDecisionStatus } from '@/types/interviewNote';
 import {
@@ -58,16 +57,6 @@ import {
   TECHNICAL_FIT_LABELS,
 } from '@/types/interviewNote';
 import { PrintableInterviewReport } from './PrintableInterviewReport';
-import {
-  isFolderSaveSupported,
-  getSavedFolderName,
-  pickFolder,
-  ensureFolderAccess,
-  savePdfToFolder,
-  buildPdfFileName,
-  renderNoteToPdfBlob,
-} from '../helpers/pdfFolderStorage';
-
 interface NoteResultSectionProps {
   noteData: InterviewNoteData;
   setNoteData: (updater: (prev: InterviewNoteData) => InterviewNoteData) => void;
@@ -76,9 +65,6 @@ interface NoteResultSectionProps {
   /** Texto do botão que chama `onReset` (padrão: "Nova análise"). O lote usa "Voltar ao lote". */
   resetLabel?: string;
   resetTooltip?: string;
-  /** Sinaliza que o parecer acabou de ser gerado e deve ser salvo automaticamente na pasta. */
-  autoSavePending?: boolean;
-  onAutoSaveHandled?: () => void;
 }
 
 export const NoteResultSection: React.FC<NoteResultSectionProps> = ({
@@ -88,8 +74,6 @@ export const NoteResultSection: React.FC<NoteResultSectionProps> = ({
   onReset,
   resetLabel = 'Nova análise',
   resetTooltip = 'Limpar e iniciar nova análise',
-  autoSavePending,
-  onAutoSaveHandled,
 }) => {
   const [activeTab, setActiveTab] = useState<'cards' | 'executive' | 'raw'>('cards');
   const [copied, setCopied] = useState(false);
@@ -98,14 +82,6 @@ export const NoteResultSection: React.FC<NoteResultSectionProps> = ({
   const [toastMessage, setToastMessage] = useState('Anotação copiada para a área de transferência!');
   const [copyMenuAnchor, setCopyMenuAnchor] = useState<HTMLElement | null>(null);
   const [rawTextEdited, setRawTextEdited] = useState<string | null>(null);
-
-  const [folderName, setFolderName] = useState<string | null>(null);
-  const [savingPdf, setSavingPdf] = useState(false);
-  const folderSupported = isFolderSaveSupported();
-
-  useEffect(() => {
-    if (folderSupported) getSavedFolderName().then(setFolderName).catch(() => undefined);
-  }, [folderSupported]);
 
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -209,64 +185,6 @@ export const NoteResultSection: React.FC<NoteResultSectionProps> = ({
     window.addEventListener('afterprint', restoreTitle);
     window.print();
   };
-
-  const showToast = (message: string) => {
-    setToastMessage(message);
-    setToastOpen(true);
-  };
-
-  /** Gera o PDF (texto real) e grava na pasta configurada. */
-  const savePdfToConfiguredFolder = async (interactive: boolean) => {
-    if (savingPdf) return;
-    setSavingPdf(true);
-    try {
-      // Permissão primeiro: o prompt do navegador exige o clique recente do usuário
-      let access = await ensureFolderAccess(interactive);
-      if (access === 'no-folder' && interactive) {
-        const name = await pickFolder();
-        if (!name) return;
-        setFolderName(name);
-        access = await ensureFolderAccess(true);
-      }
-      if (access !== 'ok') {
-        if (interactive) showToast('Sem permissão para gravar na pasta. Tente novamente e permita o acesso.');
-        return;
-      }
-
-      const blob = await renderNoteToPdfBlob(noteData, roleHint);
-      const result = await savePdfToFolder(
-        blob,
-        buildPdfFileName(noteData.personalData.name, roleHint),
-        interactive,
-      );
-      if (result.status === 'saved') showToast(`PDF salvo em "${result.folder}": ${result.filename}`);
-    } catch (err) {
-      console.error('Falha ao salvar PDF na pasta:', err);
-      showToast('Não foi possível salvar o PDF na pasta.');
-    } finally {
-      setSavingPdf(false);
-    }
-  };
-
-  const handleChangeFolder = async () => {
-    try {
-      const name = await pickFolder();
-      if (name) {
-        setFolderName(name);
-        showToast(`Pasta definida: ${name}`);
-      }
-    } catch {
-      showToast('Não foi possível selecionar a pasta.');
-    }
-  };
-
-  // Salvamento automático logo após gerar (só se a permissão da pasta já estiver ativa nesta sessão)
-  useEffect(() => {
-    if (!autoSavePending) return;
-    onAutoSaveHandled?.();
-    if (folderSupported) void savePdfToConfiguredFolder(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoSavePending]);
 
   // Funções de manipulação de skills
   const handleRemoveSoftSkill = (index: number) => {
@@ -1310,28 +1228,6 @@ export const NoteResultSection: React.FC<NoteResultSectionProps> = ({
               <ListItemText primary="Resumo para Teams / WhatsApp" />
             </MenuItem>
           </Menu>
-
-          {folderSupported && (
-            <>
-              <Tooltip title={folderName ? `Pasta atual: ${folderName}` : 'Escolha a pasta (ex.: dentro do OneDrive)'}>
-                <span>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={savingPdf}
-                    onClick={() => savePdfToConfiguredFolder(true)}
-                    startIcon={<FolderOpen size={16} />}
-                    sx={actionButtonSx}
-                  >
-                    {savingPdf ? 'Salvando...' : 'Salvar na pasta'}
-                  </Button>
-                </span>
-              </Tooltip>
-              <Button size="small" onClick={handleChangeFolder} sx={{ textTransform: 'none', fontSize: '0.75rem' }}>
-                {folderName ? 'Trocar pasta' : 'Definir pasta'}
-              </Button>
-            </>
-          )}
 
           <Button
             variant="contained"

@@ -5,7 +5,6 @@ import { Settings2 } from 'lucide-react';
 import type { LLMConfig } from '@/types/interviewNote';
 import { useBatchGeneration } from '../hooks/useBatchGeneration';
 import { readTranscriptFiles } from '../helpers/batchFileImport';
-import { DownloadsInbox } from './DownloadsInbox';
 import { getInterviewHistory, MAX_HISTORY_ITEMS } from '../helpers/historyStorage';
 import { isCandidateComplete } from '../types/batch';
 import { LlmConfigPanel } from './LlmConfigPanel';
@@ -151,14 +150,6 @@ export const BatchWorkspace: React.FC<BatchWorkspaceProps> = ({
         </Box>
       ) : (
         <Box className="no-print" sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <Box sx={{ mb: 1.5 }}>
-            <DownloadsInbox
-              disabled={locked}
-              onImport={({ fileName, name, transcript }) =>
-                batch.addFromImports([{ fileName, suggestedName: name, transcript }])
-              }
-            />
-          </Box>
           <BatchCandidateList
             candidates={batch.candidates}
             onAdd={() => {
@@ -182,8 +173,6 @@ export const BatchWorkspace: React.FC<BatchWorkspaceProps> = ({
             incompleteCount={batch.incompleteCount}
             canGenerate={batch.canGenerate}
             fatalError={batch.fatalError}
-            pdfNotice={batch.pdfNotice}
-            onSavePendingPdfs={() => void batch.savePendingPdfs(roleHint)}
             onGenerate={handleGenerate}
             onCancel={batch.cancel}
             onRetryFailed={() => void batch.retryFailed(shared)}

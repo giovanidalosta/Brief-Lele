@@ -19,8 +19,6 @@ export interface BatchCandidate {
   status: BatchStatus;
   noteData?: InterviewNoteData;
   historyId?: string;
-  /** Pasta onde o PDF foi gravado, ex.: "Pareceres/Lote - Vaga - 2026-11-04". */
-  pdfFolder?: string;
   error?: string;
 }
 

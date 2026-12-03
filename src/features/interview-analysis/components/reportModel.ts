@@ -1,8 +1,7 @@
 import type { CandidateDecisionStatus } from '@/types/interviewNote';
 
 /**
- * Textos e cores do modelo de parecer. Compartilhado por PrintableInterviewReport
- * (impressão) e PdfInterviewReport (PDF salvo na pasta) para os dois não divergirem.
+ * Textos e cores do modelo de parecer. Usado por PrintableInterviewReport (impressão / Baixar PDF).
  */
 
 export const REPORT_COLORS = {
